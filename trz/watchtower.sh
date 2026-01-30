@@ -3,7 +3,7 @@ set -ex
 
 #shellcheck source=/dev/null
 #. ~/service-env.sh
-PATH=/home/sol/.local/share/solana/install/active_release/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+PATH=/home/trz/.local/share/trezoa/install/active_release/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
 
 TRUSTED_VALIDATOR_PUBKEYS=(7Np41oeYqPefeNQEHSv1UDhYrehxin3NStELsSKCT4K2 GdnSyH3YtwcxFvQrVVJMm1JhTS4QVX7MFsX56uJLUfiZ DE1bawNcRJB9rVm3buyMVfr8mBEoyyu73NBovf2oXJsJ CakcnaRDHka2gXyfbEd2d3xsvkJkqsLw2akB3zsN1D2S)
 
@@ -25,4 +25,4 @@ if [[ -n $TRANSACTION_NOTIFIER_SLACK_WEBHOOK ]]; then
   args+=(--notify-on-transactions)
 fi
 
-exec solana-watchtower "${args[@]}"
+exec trezoa-watchtower "${args[@]}"

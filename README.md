@@ -1,39 +1,39 @@
 # Validators
 ## Motivation
-This repository is meant to serve as an example for how to run a solana validator. It does not give specifics on the 
-architecture of Solana, and should not be used as a substitute for Solana's documentation. It is highly recommended to 
-read [Solana's Documentation](https://docs.solana.com/running-validator) on running a validator. This repository 
-should be used in conjunction with Solana's guide. It provides practical real-world examples of a cluster setup, and 
+This repository is meant to serve as an example for how to run a trezoa validator. It does not give specifics on the 
+architecture of Trezoa, and should not be used as a substitute for Trezoa's documentation. It is highly recommended to 
+read [Trezoa's Documentation](https://docs.trezoa.com/running-validator) on running a validator. This repository 
+should be used in conjunction with Trezoa's guide. It provides practical real-world examples of a cluster setup, and 
 should act as a starting point for participating in mainnet validation. 
 
 This repository gives two examples of potential validator setups. The first is a single node validator that can be used 
-as an entry point for querying on-chain Solana data, or validating transactions. The second is a cluster of Solana 
+as an entry point for querying on-chain Trezoa data, or validating transactions. The second is a cluster of Trezoa 
 validators that are load balanced by an NGINX server. NGINX has an active health check feature offered in their premium 
 version. A load balancer configuration using the active health checks feature is also included.
 
-The end goal of this guide is to have a solana validator cluster running in a cloud environment.
+The end goal of this guide is to have a trezoa validator cluster running in a cloud environment.
  
 ## Running a single validator
 #### Choosing an instance type
-Solana's documentation recommends choosing a node type with the highest number of cores available and a CUDA enabled GPU 
-([see here](https://docs.solana.com/running-validator/validator-reqs)). Solana uses GPUs to increase throughput and 
+Trezoa's documentation recommends choosing a node type with the highest number of cores available and a CUDA enabled GPU 
+([see here](https://docs.trezoa.com/running-validator/validator-reqs)). Trezoa uses GPUs to increase throughput and 
 the documentation recommends using Nvidia Turing or Volta family GPUs which are available through most cloud providers. 
 
 This guide was tested using [Amazon AWS g4dn.xlarge instances](https://aws.amazon.com/ec2/instance-types/g4/) with 
 the Ubuntu 18.04 Deep Learning AMI. g4dn.xlarge istances come with Nvidia T4 GPUs which have a balance of high network 
 throughput and CPU resources. Additionally the Deep Learning AMI comes preinstalled with CUDA which is required by 
-Solana.
+Trezoa.
 
-The Solana ledger is stored on disk. As of this writing, specifying the minimum required ledger length uses roughly 
+The Trezoa ledger is stored on disk. As of this writing, specifying the minimum required ledger length uses roughly 
 200GiB of disk space. When provisioning your instance, you should choose a disk size of at least 200GiB to ensure 
 sufficient space for the ledger.
 
 #### Instance network configuration
 After provisioning an instance, it is important to configure network whitelists to be compatible with a validator's 
-network usage. Solana nodes communicate via a gossip protocol on a port range that is specified upon validator startup. 
-For this guide we will set that port range to 8000-8012 (see `sol/api.sh`). Be sure to whitelist all network traffic on 
+network usage. Trezoa nodes communicate via a gossip protocol on a port range that is specified upon validator startup. 
+For this guide we will set that port range to 8000-8012 (see `trz/api.sh`). Be sure to whitelist all network traffic on 
 whichever port range you choose. Validator RPC servers also bind to configurable ports. This guide will set RPC servers
-to use port 8899 for standard REST requests and 8900 for websocket connections (also defined in `sol/api.sh`).
+to use port 8899 for standard REST requests and 8900 for websocket connections (also defined in `trz/api.sh`).
 
 #### Setting up a single validator
 Once an instance has been deployed and is accessible over SSH, we can use ansible to run the validator setup script. 
@@ -41,9 +41,9 @@ Ansible works by inspecting the contents of the `hosts.yaml` file, which defines
 servers accesible to Ansible, add your server's url or ip address to the validators block in `deploy/hosts.yaml`. 
 This adds the specified server to the `validators` group, which describes our inventory of validator machines. 
 
-Ansible will need access to the `sol` user over ssh, which can be done by adding an ssh key to the 
-`sol` user's `~/.ssh/authorized_keys` file. Our ansible setup script takes care of this by copying the 
-`authorized_keys` file in `deploy/authorized_keys` to the `sol` user's `authorized_keys` file. Be sure to add any ssh 
+Ansible will need access to the `trz` user over ssh, which can be done by adding an ssh key to the 
+`trz` user's `~/.ssh/authorized_keys` file. Our ansible setup script takes care of this by copying the 
+`authorized_keys` file in `deploy/authorized_keys` to the `trz` user's `authorized_keys` file. Be sure to add any ssh 
 keys that need deploy permissions to that file prior to running the setup script.
 
 `deploy/setup.yaml` contains a set of common setup steps for configuring a validator from the base OS image. You 
@@ -55,24 +55,24 @@ $ ansible-playbook -i hosts.yaml -l validators setup.yaml
 ```
 
 Among other things, the above command will modify your new instance by
-- creating and configure the `sol` user
+- creating and configure the `trz` user
 - installing the contents of `deploy/etc/common` and `deploy/etc/validator` to the `/etc` directory on the validator
-- increasing the memory mapped file limit ([see here](https://docs.solana.com/running-validator/validator-start#manual))
-- increasing the UDP buffer size ([see here](https://docs.solana.com/running-validator/validator-start#manual))
+- increasing the memory mapped file limit ([see here](https://docs.trezoa.com/running-validator/validator-start#manual))
+- increasing the UDP buffer size ([see here](https://docs.trezoa.com/running-validator/validator-start#manual))
 - increasing dns cache size (see `deploy/common/dnsmasq.d/local.conf`)
 - caching negative dns replies even if they don't have a ttl (see `deploy/common/dnsmasq.d/local.conf`)
 - creating a basic NGINX config at `/etc/nginx`
 - setting up supervisor and running the `deploy/validator.conf` configuration
 - installing NGINX sites located at `deploy/etc/validator/nginx/sites-available/validator.conf`
 - installing code from this repository
-- installing the Solana CLI
+- installing the Trezoa CLI
 - increasing the file descriptor limit for processes managed by supervisor to 600000
 - creating a `tmpfs` device for the accounts store mounted at `/mnt/accounts`
 
 After running the `setup.yaml` script, a reboot is necessary to pick up various system configs. If it is the first time
 that the validator starts, it is possible that it thinks that a local ledger is present when there is not: commenting out the
 lines 64-66 of `deploy/api.sh` will prevent this. Post-reboot, supervisor should start up the validator using the
-`sol/api.sh` script. The validator will be listening on port 8899 for rest requests, so issuing a curl to the `/health`
+`trz/api.sh` script. The validator will be listening on port 8899 for rest requests, so issuing a curl to the `/health`
 path will return the health status of the validator.
 ```
 $ curl http://localhost:8899
@@ -82,7 +82,7 @@ This curl will likely return the status `behind`, as the validator is catching u
 validator has successfully caught up, it will be ready to serve RPC requests on port `8899`
 
 #### A note about the accounts store
-The accounts store is a portion of the Solana state model that requires high throughput access for validators to 
+The accounts store is a portion of the Trezoa state model that requires high throughput access for validators to 
 function properly. One method for achieving higher throughput is by keeping the accounts store in memory rather than
 on disk. A straightforward way to do this is by using a `tmpfs` block device. For the uninitiated, `tmpfs` is a 
 temporary file storage system in Unix that emulates a filesystem, with the data actually being store in 
@@ -110,7 +110,7 @@ script and rebooting the instance the new validator should be in a state where i
 port. 
 
 #### Adding a load balancer
-At this point, we need to add a third machine which will act as the load balancer, sitting in front of the solana validators and directing
+At this point, we need to add a third machine which will act as the load balancer, sitting in front of the trezoa validators and directing
 traffic to the cluster. The load balancer machine will only be used for proxying traffic to upstream validators so 
 there is no need to choose a GPU instance as we did for the validators. A general purpose compute instance is likely 
 sufficient (e.g. a good choice might be an [AWS m5 instance](https://aws.amazon.com/ec2/instance-types/m5/)). 
@@ -191,8 +191,8 @@ One advantage of using NGINX plus is the monitoring dashboard that is included. 
 the NGINX dashboard served at port 30000 gives an overview of hosts that are failing the health check.
 
 Active health checks work by pinging a flask server on port 9090. This server checks the block height of the local
-validator against that of Solana mainnet validators. If the local validator is more than 15 blocks behind (this is 
-configurable by changing `sol/data/unhealthy_block_threshold`) the validator will respond with a 500. NGINX marks 
+validator against that of Trezoa mainnet validators. If the local validator is more than 15 blocks behind (this is 
+configurable by changing `trz/data/unhealthy_block_threshold`) the validator will respond with a 500. NGINX marks 
 servers responding with an error code in the 5xx range as unhealthy, and will avoid routing traffic to unhealthy nodes.
  
 #### TL;DR

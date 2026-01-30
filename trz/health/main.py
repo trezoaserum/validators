@@ -19,8 +19,8 @@ logger = logging.getLogger('health.main')
 PORT = 9090
 ENDPOINTS = {
     'local': 'http://localhost:8899',
-    'mainnet': 'http://vip-api.mainnet-beta.solana.com',
-    'cluster': 'https://solana-api.projectserum.com',
+    'mainnet': 'http://vip-api.mainnet-beta.trezoa.com',
+    'cluster': 'https://trezoa-api.trezoaserum.com',
 }
 UNHEALTHY_BLOCKHEIGHT_DIFF = 15
 DATA_DIR = 'data'

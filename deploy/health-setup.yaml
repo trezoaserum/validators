@@ -1,10 +1,10 @@
 - name: Setup health check
   hosts: all
-  remote_user: sol
+  remote_user: trz
   tasks:
     - name: install python dependencies
       pip:
-        chdir: ~/sol/sol
+        chdir: ~/trz/trz
         virtualenv: env
         virtualenv_python: python3.6
         requirements: "{{ requirements | default('requirements.txt') }}"

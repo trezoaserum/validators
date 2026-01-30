@@ -1,6 +1,6 @@
 all:
   vars:
-    validator_user: sol
+    validator_user: trz
     solana_version: v1.4.24
     run_validator: true
     nginx_sites:

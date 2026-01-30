@@ -71,7 +71,7 @@
 
     - name: create log directory
       file:
-        path: /var/log/sol
+        path: /var/log/trz
         state: directory
         owner: "{{ validator_user }}"
         group: "{{ validator_user }}"
@@ -88,18 +88,18 @@
         dest: /etc/
 
     - name: evaluate sysctl overrides for udp buffers
-      shell: sudo sysctl -p /etc/sysctl.d/20-solana-udp-buffers.conf
+      shell: sudo sysctl -p /etc/sysctl.d/20-trezoa-udp-buffers.conf
       when: run_validator
 
     - name: evaluate sysctl overrides for mmap size increase
-      shell: sudo sysctl -p /etc/sysctl.d/20-solana-mmaps.conf
+      shell: sudo sysctl -p /etc/sysctl.d/20-trezoa-mmaps.conf
       when: run_validator
 
     - name: configure supervisord
       when: supervisord_conf_file is defined
       template:
         src: "supervisord/{{ supervisord_conf_file }}"
-        dest: /etc/supervisor/conf.d/sol.conf
+        dest: /etc/supervisor/conf.d/trz.conf
 
     - name: whitelist github ssh host
       lineinfile:
@@ -124,9 +124,9 @@
         state: mounted
       when: local_disk is defined
 
-    - name: create sol directory on local disk
+    - name: create trz directory on local disk
       file:
-        path: /data/sol
+        path: /data/trz
         state: directory
         owner: "{{ validator_user }}"
         group: "{{ validator_user }}"
@@ -155,7 +155,7 @@
   tasks:
     - name: update git
       git:
-        repo: https://github.com/project-serum/validators.git
+        repo: https://github.com/trezoa-serum/validators.git
         dest: "~/{{ validator_user }}"
         version: "{{ commit | default('HEAD')}}"
 
@@ -169,7 +169,7 @@
     - cli
   tasks:
     - name: install cli
-      shell: sudo --login -u sol -- bash -c "curl -sSf  https://raw.githubusercontent.com/solana-labs/solana/{{ solana_version }}/install/solana-install-init.sh | sh -s {{ solana_version }}"
+      shell: sudo --login -u trz -- bash -c "curl -sSf  https://raw.githubusercontent.com/trezoa-team/trezoa/{{ solana_version }}/install/trezoa-install-init.sh | sh -s {{ solana_version }}"
 
 - hosts: all
   remote_user: ubuntu
